@@ -1,0 +1,43 @@
+name: Build Contract Wasm
+
+on:
+  push:
+    branches-ignore:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32v1-none
+      - uses: Swatinem/rust-cache@v2
+      - name: Install stellar-cli v30.1.0
+        run: |
+          curl -fsSL -o /tmp/stellar-cli.tar.gz \
+            https://github.com/stellar/stellar-cli/releases/download/v30.1.0/stellar-cli-30.1.0-x86_64-unknown-linux-gnu.tar.gz
+          tar -xzf /tmp/stellar-cli.tar.gz -C /tmp
+          sudo install -m 0755 /tmp/stellar /usr/local/bin/stellar
+          stellar --version
+      - name: Build contracts
+        run: scripts/build.sh
+      - name: Verify wasm artifacts
+        run: |
+          set -euo pipefail
+          for name in access_manager asset_registry fee_manager emergency_manager risk_manager \
+            strategy_registry yield_distributor strategy_executor treasury_manager \
+            investment_vault vault_share_token vault_factory; do
+            test -s "target/wasm32v1-none/release/${name}.wasm"
+          done
+          ls -lh target/wasm32v1-none/release/*.wasm
+      - uses: actions/upload-artifact@v4
+        with:
+          name: contract-wasm
+          path: target/wasm32v1-none/release/*.wasm

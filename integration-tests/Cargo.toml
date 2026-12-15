@@ -1,0 +1,26 @@
+[package]
+name = "integration-tests"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+soroban-sdk = { workspace = true, features = ["testutils"] }
+rehoboth-contract-errors = { workspace = true }
+rehoboth-shared-types = { workspace = true }
+rehoboth-interfaces = { workspace = true }
+rehoboth-test-utils = { workspace = true }
+access-manager = { path = "../contracts/access_manager" }
+asset-registry = { path = "../contracts/asset_registry" }
+fee-manager = { path = "../contracts/fee_manager" }
+risk-manager = { path = "../contracts/risk_manager" }
+emergency-manager = { path = "../contracts/emergency_manager" }
+strategy-registry = { path = "../contracts/strategy_registry" }
+yield-distributor = { path = "../contracts/yield_distributor" }
+strategy-executor = { path = "../contracts/strategy_executor" }
+treasury-manager = { path = "../contracts/treasury_manager" }
+investment-vault = { path = "../contracts/investment_vault" }
+vault-factory = { path = "../contracts/vault_factory" }
+vault-share-token = { path = "../contracts/vault_share_token" }

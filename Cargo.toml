@@ -1,0 +1,48 @@
+[workspace]
+resolver = "2"
+members = [
+    "packages/contract_errors",
+    "packages/shared_types",
+    "packages/interfaces",
+    "packages/test_utils",
+    "contracts/vault_share_token",
+    "contracts/access_manager",
+    "contracts/asset_registry",
+    "contracts/fee_manager",
+    "contracts/risk_manager",
+    "contracts/emergency_manager",
+    "contracts/strategy_registry",
+    "contracts/yield_distributor",
+    "contracts/strategy_executor",
+    "contracts/treasury_manager",
+    "contracts/investment_vault",
+    "contracts/vault_factory",
+    "integration-tests",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+repository = "https://github.com/rehobothwealth/rehobothwealth-smartcontract"
+
+[workspace.dependencies]
+soroban-sdk = "30.0.0"
+rehoboth-contract-errors = { path = "packages/contract_errors" }
+rehoboth-shared-types = { path = "packages/shared_types" }
+rehoboth-interfaces = { path = "packages/interfaces" }
+rehoboth-test-utils = { path = "packages/test_utils" }
+
+[profile.release]
+opt-level = "z"
+overflow-checks = true
+debug = 0
+strip = "symbols"
+debug-assertions = false
+panic = "abort"
+codegen-units = 1
+lto = true
+
+[profile.release-with-logs]
+inherits = "release"
+debug-assertions = true

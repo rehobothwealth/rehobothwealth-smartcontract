@@ -1,0 +1,10 @@
+[package]
+name = "rehoboth-shared-types"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+soroban-sdk = { workspace = true }
+rehoboth-contract-errors = { workspace = true }
