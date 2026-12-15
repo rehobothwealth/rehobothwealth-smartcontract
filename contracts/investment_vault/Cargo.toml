@@ -1,0 +1,18 @@
+[package]
+name = "investment-vault"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+soroban-sdk = { workspace = true }
+rehoboth-contract-errors = { workspace = true }
+rehoboth-shared-types = { workspace = true }
+rehoboth-interfaces = { workspace = true }
+
+[dev-dependencies]
+soroban-sdk = { workspace = true, features = ["testutils"] }

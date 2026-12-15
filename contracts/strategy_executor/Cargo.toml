@@ -1,0 +1,24 @@
+[package]
+name = "strategy-executor"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+soroban-sdk = { workspace = true }
+rehoboth-contract-errors = { workspace = true }
+rehoboth-shared-types = { workspace = true }
+rehoboth-interfaces = { workspace = true }
+
+[dev-dependencies]
+soroban-sdk = { workspace = true, features = ["testutils"] }
+access-manager = { path = "../access_manager" }
+asset-registry = { path = "../asset_registry" }
+risk-manager = { path = "../risk_manager" }
+emergency-manager = { path = "../emergency_manager" }
+strategy-registry = { path = "../strategy_registry" }
+rehoboth-test-utils = { path = "../../packages/test_utils" }

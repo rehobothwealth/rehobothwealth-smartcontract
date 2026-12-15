@@ -1,0 +1,41 @@
+name: Deploy and Verify Testnet
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  testnet:
+    runs-on: ubuntu-latest
+    environment: testnet
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32v1-none
+      - uses: Swatinem/rust-cache@v2
+      - name: Install stellar-cli v30.1.0
+        run: |
+          curl -fsSL -o /tmp/stellar-cli.tar.gz \
+            https://github.com/stellar/stellar-cli/releases/download/v30.1.0/stellar-cli-30.1.0-x86_64-unknown-linux-gnu.tar.gz
+          tar -xzf /tmp/stellar-cli.tar.gz -C /tmp
+          sudo install -m 0755 /tmp/stellar /usr/local/bin/stellar
+          stellar --version
+      - name: Create ephemeral funded testnet identity
+        run: |
+          stellar network ls
+          stellar keys generate deployer --fund --network testnet
+          echo "STELLAR_ACCOUNT=deployer" >> "$GITHUB_ENV"
+      - name: Deploy contracts
+        run: scripts/deploy_testnet.sh
+      - name: Initialize wiring and roles
+        run: scripts/initialize_contracts.sh
+      - name: Verify deployment
+        run: scripts/verify_deployment.sh
+      - name: Upload deployment record
+        uses: actions/upload-artifact@v4
+        with:
+          name: testnet-deployment-record
+          path: deployments/testnet/contracts.json
