@@ -8,6 +8,9 @@ No external protocol integration is operational in this repository.
 - No external contract addresses are hardcoded or invented.
 - `packages/test_utils::MockStrategyAdapter` is a test double only and must not be deployed to
   production.
+- Stellar Testnet verification in `docs/TESTNET_VERIFICATION.md` deploys `MockStrategyAdapter` as a
+  test-only adapter to exercise vault strategy allocate/recall/harvest paths. That deployment is not
+  an external protocol integration and provides no evidence for any live DeFi protocol.
 
 ## Strategy Adapter Interface
 

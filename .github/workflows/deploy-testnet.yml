@@ -23,19 +23,31 @@ jobs:
           tar -xzf /tmp/stellar-cli.tar.gz -C /tmp
           sudo install -m 0755 /tmp/stellar /usr/local/bin/stellar
           stellar --version
-      - name: Create ephemeral funded testnet identity
+      - name: Create ephemeral funded testnet identities
         run: |
           stellar network ls
           stellar keys generate deployer --fund --network testnet
-          echo "STELLAR_ACCOUNT=deployer" >> "$GITHUB_ENV"
+          stellar keys generate operator --fund --network testnet
+          {
+            echo "STELLAR_ACCOUNT=deployer"
+            echo "OPERATOR_ACCOUNT=operator"
+          } >> "$GITHUB_ENV"
       - name: Deploy contracts
         run: scripts/deploy_testnet.sh
       - name: Initialize wiring and roles
         run: scripts/initialize_contracts.sh
       - name: Verify deployment
         run: scripts/verify_deployment.sh
-      - name: Upload deployment record
+      - name: Build test-only strategy adapter
+        run: scripts/build_test_adapter.sh
+      - name: Run expanded verification
+        run: |
+          set -o pipefail
+          scripts/verify_extended_testnet.sh | tee deployments/testnet/extended-verification.log
+      - name: Upload deployment record and verification log
         uses: actions/upload-artifact@v4
         with:
           name: testnet-deployment-record
-          path: deployments/testnet/contracts.json
+          path: |
+            deployments/testnet/contracts.json
+            deployments/testnet/extended-verification.log

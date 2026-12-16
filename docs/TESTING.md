@@ -9,6 +9,14 @@ cargo test --workspace
 scripts/build.sh
 ```
 
+Testnet verification commands (require funded `stellar-cli` identities and real testnet
+transactions; never put private keys in repository files):
+
+```bash
+scripts/build_test_adapter.sh
+scripts/verify_extended_testnet.sh
+```
+
 ## Test Inventory
 
 ### Unit tests (inside contract crates)
@@ -61,5 +69,7 @@ scripts/build.sh
 
 - These tests are engineering tests, not an independent audit.
 - No external protocol (Blend/DEX/etc.) is tested because no such integration is implemented.
+- `scripts/verify_extended_testnet.sh` uses the test-only `MockStrategyAdapter` from
+  `packages/test_utils`; this does not constitute an external protocol integration.
 - Fuzzing is a fixed deterministic action sequence, not a coverage-guided fuzzer.
 - Testnet verification is separate and documented in `docs/TESTNET_VERIFICATION.md`.

@@ -15,7 +15,7 @@ this repository.
 | Formatting / lint | `cargo fmt --all -- --check` and `cargo clippy --workspace --all-targets -- -D warnings` pass |
 | Tests | `cargo test --workspace --locked`: 61 unit + 62 integration = **123 passed, 0 failed** |
 | Release build | `scripts/build.sh`: 12 optimized contract Wasm artifacts produced |
-| Testnet | Deployed, initialized, and verified; see `deployments/testnet/contracts.json` and `docs/TESTNET_VERIFICATION.md` |
+| Testnet | Deployed, initialized, and verified (read-only checks plus expanded role separation, fee accrual, strategy, emergency, and yield distribution checks); see `deployments/testnet/contracts.json` and `docs/TESTNET_VERIFICATION.md` |
 | Independent audit | **Not audited** |
 | External protocol integrations | **None operational** (no Blend/DEX integration; adapter interface defined only) |
 | Mainnet | **Not deployed** and not automated |
@@ -86,6 +86,15 @@ export STELLAR_ACCOUNT=<funded-testnet-identity>
 ./scripts/verify_deployment.sh
 ```
 
+Optional expanded verification (real testnet transactions; uses the test-only `MockStrategyAdapter`
+from `packages/test_utils`, not an external DeFi integration):
+
+```bash
+./scripts/build_test_adapter.sh
+export OPERATOR_ACCOUNT=<separate-funded-testnet-identity>
+./scripts/verify_extended_testnet.sh
+```
+
 Only public addresses, contract IDs, Wasm hashes, and network metadata are written to
 `deployments/testnet/contracts.json`. Mainnet deployment is intentionally not automated and
 requires an independent audit, explicit written approval, and a separate release procedure.
@@ -113,7 +122,8 @@ requires an independent audit, explicit written approval, and a separate release
 - These contracts have **not** been independently audited. Do not treat test results or a testnet
   deployment as an audit.
 - No external DeFi protocol integration is operational or verified against a live target
-  deployment. `MockStrategyAdapter` exists only for tests.
+  deployment. `MockStrategyAdapter` exists only for tests and testnet verification; it is not a
+  production adapter or an external protocol integration.
 - Users retain asset control through non-transferable shares and permissionless withdrawal paths;
   the smart contracts are the final authority. AI components must never receive unrestricted
   on-chain authority or private keys.

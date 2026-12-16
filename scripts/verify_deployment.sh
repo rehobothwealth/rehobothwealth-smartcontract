@@ -86,7 +86,13 @@ check_contains "access_manager.get_admin" "$ADMIN_ADDRESS" "$(view "$ACCESS_MANA
 check_contains "fee_manager.get_fee_config" "$ADMIN_ADDRESS" "$(view "$FEE_MANAGER" get_fee_config)"
 check_contains "emergency_manager.is_emergency_active" "false" "$(view "$EMERGENCY_MANAGER" is_emergency_active)"
 check_contains "risk_manager.get_base_limits" "max_strategy_exposure_bps" "$(view "$RISK_MANAGER" get_base_limits)"
-check_contains "strategy_registry.get_strategy_count" "0" "$(view "$STRATEGY_REGISTRY" get_strategy_count)"
+strategy_count=$(view "$STRATEGY_REGISTRY" get_strategy_count | tr -d '"[:space:]')
+if [[ "$strategy_count" =~ ^[0-9]+$ ]]; then
+  echo "ok: strategy_registry.get_strategy_count ($strategy_count)"
+else
+  echo "FAIL: strategy_registry.get_strategy_count (expected numeric count; got: $strategy_count)" >&2
+  fail=1
+fi
 check_contains "yield_distributor.get_pool_balance" "0" "$(view "$YIELD_DISTRIBUTOR" get_pool_balance --vault "$VAULT_FACTORY")"
 check_contains "strategy_executor.get_vault_factory" "$VAULT_FACTORY" "$(view "$STRATEGY_EXECUTOR" get_vault_factory)"
 check_contains "treasury_manager.get_treasury_address" "$ADMIN_ADDRESS" "$(view "$TREASURY_MANAGER" get_treasury_address)"

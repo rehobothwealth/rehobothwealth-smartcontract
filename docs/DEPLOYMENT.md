@@ -91,6 +91,33 @@ scripts/verify_deployment.sh
 Optional smoke check variables `SAMPLE_VAULT` and `SAMPLE_ASSET` can be set to also check
 `investment_vault.get_asset` when a sample vault has been created.
 
+### Expanded Testnet Verification
+
+After the read-only checks pass, optional expanded verification can exercise role separation, fee
+accrual, strategy allocate/recall/harvest, emergency pause controls, and yield distribution on
+Stellar Testnet:
+
+```bash
+scripts/build_test_adapter.sh
+export OPERATOR_ACCOUNT=<separate-funded-testnet-identity>
+scripts/verify_extended_testnet.sh
+```
+
+- `STELLAR_ACCOUNT` must be the admin identity recorded as `admin_address` in
+  `deployments/testnet/contracts.json`; `OPERATOR_ACCOUNT` must be a different funded `stellar-cli`
+  identity.
+- The script submits real testnet transactions, including a test-only `MockStrategyAdapter`
+  deployment from `packages/test_utils`. `MockStrategyAdapter` is a test double only and is not an
+  external protocol integration.
+- The script resets temporary fee configuration, emergency flags, and operator roles when it
+  finishes. It does not accept or store private keys; both identities stay in the local
+  `stellar-cli` configuration.
+- Evidence from the executed testnet run is recorded in `docs/TESTNET_VERIFICATION.md`.
+
+`scripts/verify_deployment.sh` checks that `strategy_registry.get_strategy_count` returns a numeric
+count; it does not require the count to be zero because expanded verification may register a
+test-only strategy.
+
 ## Constructor Wiring Order
 
 | Order | Contract | Constructor arguments |
